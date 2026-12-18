@@ -1,0 +1,190 @@
+{
+  "name": "@cinatra-ai/crm-artifacts",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Contact and company records an agent found, kept for a person to review before they go to the CRM.",
+  "type": "module",
+  "packageManager": "pnpm@11.1.2",
+  "files": [
+    "src"
+  ],
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/renderers/detail": "./src/renderers/detail.tsx",
+    "./src/renderers/preview": "./src/renderers/preview.tsx",
+    "./src/renderers/list-row": "./src/renderers/list-row.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.20.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "cinatra": {
+    "apiVersion": "cinatra.ai/v1",
+    "kind": "artifact",
+    "displayName": "CRM records",
+    "vendor": {
+      "key": "cinatra-ai",
+      "name": "Cinatra"
+    },
+    "dependencies": [],
+    "artifact": {
+      "accepts": {
+        "file": {
+          "mimeTypes": [
+            "application/vnd.cinatra.crm-contact+json",
+            "application/vnd.cinatra.crm-company+json"
+          ]
+        }
+      },
+      "ui": {
+        "abiVersion": 1,
+        "sdkAbiRange": "^2.9.0",
+        "renderers": {
+          "detail": {
+            "entry": "./src/renderers/detail.tsx",
+            "propsApiVersion": 5,
+            "representations": [
+              "application/vnd.cinatra.crm-contact+json",
+              "application/vnd.cinatra.crm-company+json"
+            ]
+          },
+          "preview": {
+            "entry": "./src/renderers/preview.tsx",
+            "propsApiVersion": 2,
+            "representations": [
+              "application/vnd.cinatra.crm-contact+json",
+              "application/vnd.cinatra.crm-company+json"
+            ]
+          },
+          "listRow": {
+            "entry": "./src/renderers/list-row.tsx",
+            "propsApiVersion": 1
+          }
+        }
+      },
+      "objectTypes": [
+        {
+          "type": "@cinatra-ai/crm-artifacts:contact",
+          "claim": "dedicated",
+          "dispositions": {
+            "projection": "artifact-safe",
+            "pinnable": true,
+            "snapshotPolicy": "none",
+            "sensitivity": "normal"
+          },
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "type": "@cinatra-ai/crm-artifacts:company",
+          "claim": "dedicated",
+          "dispositions": {
+            "projection": "artifact-safe",
+            "pinnable": true,
+            "snapshotPolicy": "none",
+            "sensitivity": "normal"
+          },
+          "schema": {
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "declaredTables": [
+      {
+        "name": "companies",
+        "organizationColumn": "org_id",
+        "runColumn": "run_id",
+        "columns": [
+          { "name": "id", "type": "uuid", "notNull": true, "primaryKey": true, "default": "gen_random_uuid()" },
+          { "name": "org_id", "type": "text", "notNull": true },
+          { "name": "run_id", "type": "text", "notNull": true },
+          { "name": "artifact_id", "type": "text" },
+          { "name": "artifact_revision_id", "type": "text" },
+          { "name": "source_provider", "type": "text", "notNull": true },
+          { "name": "source_id", "type": "text" },
+          { "name": "source_json", "type": "jsonb", "notNull": true },
+          { "name": "retrieved_at", "type": "timestamptz" },
+          { "name": "name", "type": "text" },
+          { "name": "domain", "type": "text" },
+          { "name": "website", "type": "text" },
+          { "name": "industry", "type": "text" },
+          { "name": "employee_count", "type": "integer" },
+          { "name": "location", "type": "text" },
+          { "name": "linkedin_url", "type": "text" },
+          { "name": "description", "type": "text" },
+          { "name": "created_at", "type": "timestamptz", "notNull": true, "default": "now()" },
+          { "name": "updated_at", "type": "timestamptz", "notNull": true, "default": "now()" }
+        ],
+        "indexes": [
+          { "name": "companies_by_run", "columns": ["org_id", "run_id"] },
+          { "name": "companies_by_artifact", "columns": ["org_id", "artifact_id"] },
+          { "name": "companies_by_source", "columns": ["org_id", "source_provider", "source_id"] },
+          { "name": "companies_by_domain", "columns": ["org_id", "domain"] }
+        ]
+      },
+      {
+        "name": "contacts",
+        "organizationColumn": "org_id",
+        "runColumn": "run_id",
+        "columns": [
+          { "name": "id", "type": "uuid", "notNull": true, "primaryKey": true, "default": "gen_random_uuid()" },
+          { "name": "org_id", "type": "text", "notNull": true },
+          { "name": "run_id", "type": "text", "notNull": true },
+          { "name": "artifact_id", "type": "text" },
+          { "name": "artifact_revision_id", "type": "text" },
+          { "name": "source_provider", "type": "text", "notNull": true },
+          { "name": "source_id", "type": "text" },
+          { "name": "source_json", "type": "jsonb", "notNull": true },
+          { "name": "retrieved_at", "type": "timestamptz" },
+          { "name": "full_name", "type": "text" },
+          { "name": "first_name", "type": "text" },
+          { "name": "last_name", "type": "text" },
+          { "name": "job_title", "type": "text" },
+          { "name": "email", "type": "text" },
+          { "name": "phone", "type": "text" },
+          { "name": "linkedin_url", "type": "text" },
+          { "name": "company_name", "type": "text" },
+          { "name": "company_domain", "type": "text" },
+          { "name": "location", "type": "text" },
+          { "name": "created_at", "type": "timestamptz", "notNull": true, "default": "now()" },
+          { "name": "updated_at", "type": "timestamptz", "notNull": true, "default": "now()" }
+        ],
+        "indexes": [
+          { "name": "contacts_by_run", "columns": ["org_id", "run_id"] },
+          { "name": "contacts_by_artifact", "columns": ["org_id", "artifact_id"] },
+          { "name": "contacts_by_source", "columns": ["org_id", "source_provider", "source_id"] },
+          { "name": "contacts_by_email", "columns": ["org_id", "email"] },
+          { "name": "contacts_by_company_domain", "columns": ["org_id", "company_domain"] }
+        ]
+      }
+    ]
+  }
+}
