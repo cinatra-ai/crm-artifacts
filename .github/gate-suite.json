@@ -37,7 +37,7 @@
     {
       "context": "extension-conformance-gate / extension-conformance-gate",
       "workflow": "cinatra-ai/cinatra/.github/workflows/extension-conformance-gate-reusable.yml",
-      "pinned": "5a62cd1c03fc22378c01eddb2ef6850e71de93e2",
+      "pinned": "33578e6448ce76e97c0c7e7a394b1ed3148dcb88",
       "callerPath": ".github/workflows/extension-conformance-gate.yml",
       "allowedEvents": [
         "pull_request",
