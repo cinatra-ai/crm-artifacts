@@ -4,6 +4,8 @@ Contact and company records an agent found, kept in Cinatra for a person to revi
 
 A Contact item is a JSON document of content type `application/vnd.cinatra.crm-contact+json`, and a Company item one of `application/vnd.cinatra.crm-company+json`. Both hold `cinatraCrmRecord` (1), `kind`, the record's fields and `source` (`provider`, `id`, `retrievedAt`).
 
+A record that is already in the CRM also holds `crmId`, its ID as the CRM connector gave it, and a contact holds `companyCrmId`, the ID of its company in the CRM. The connector's write reads both from the released version of the item, so an item with `crmId` is an update and one without it is a new record. The view says "Update" for an item with `crmId` and never shows an ID.
+
 Once a release of this package is published, install it from the Cinatra marketplace by searching for "CRM records" and clicking **Add**. No credentials or configuration are required.
 
 ## Works with
@@ -14,5 +16,6 @@ Once a release of this package is published, install it from the Cinatra marketp
 ## Capabilities
 
 - Read a company or a contact as one view: its name, where it was found, and each field the agent stored
+- See "Update" on a record that is already in the CRM
 - See a building or a person as the row icon in the Artifacts list
 - Read a named reason, never a blank panel, when a record cannot be drawn

@@ -43,6 +43,9 @@ export interface CrmRecordSource {
 
 export interface CrmCompany {
   kind: "company";
+  /** The ID of the record that is already in the CRM, as the CRM connector gave
+   * it; null when the CRM does not have the record yet. */
+  crmId: string | null;
   name: string | null;
   domain: string | null;
   website: string | null;
@@ -56,6 +59,10 @@ export interface CrmCompany {
 
 export interface CrmContact {
   kind: "contact";
+  /** As on a company. */
+  crmId: string | null;
+  /** The ID of the contact's company in the CRM, as the connector gave it. */
+  companyCrmId: string | null;
   fullName: string | null;
   firstName: string | null;
   lastName: string | null;
@@ -151,6 +158,7 @@ export function parseCrmRecord(raw: string, mime: unknown): CrmRecordParse {
   const record: CrmRecord = expected === "company"
     ? {
         kind: "company",
+        crmId: text(row.crmId),
         name: text(row.name),
         domain: text(row.domain),
         website: text(row.website),
@@ -163,6 +171,8 @@ export function parseCrmRecord(raw: string, mime: unknown): CrmRecordParse {
       }
     : {
         kind: "contact",
+        crmId: text(row.crmId),
+        companyCrmId: text(row.companyCrmId),
         fullName: text(row.fullName),
         firstName: text(row.firstName),
         lastName: text(row.lastName),
@@ -226,10 +236,13 @@ function field(
 }
 
 /** The fields of a record, in the order the display draws them; a field the
- * agent did not store draws no row at all. */
+ * agent did not store draws no row at all. A record that is already in the CRM
+ * says first that the write will update it. The CRM's own IDs are never drawn. */
 export function crmRecordFields(record: CrmRecord): CrmRecordField[] {
+  const action = field("action", "Action", record.crmId === null ? null : "Update");
   const rows = record.kind === "company"
     ? [
+        action,
         field("domain", "Domain", record.domain),
         field("website", "Website", record.website, { link: true }),
         field("industry", "Industry", record.industry),
@@ -239,6 +252,7 @@ export function crmRecordFields(record: CrmRecord): CrmRecordField[] {
         field("description", "Description", record.description, { multiline: true }),
       ]
     : [
+        action,
         field("jobTitle", "Job title", record.jobTitle),
         field("companyName", "Company", record.companyName),
         field("companyDomain", "Company domain", record.companyDomain),
