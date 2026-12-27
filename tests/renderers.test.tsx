@@ -33,13 +33,13 @@ describe("the detail slot", () => {
     expect(html).toContain("dana.weber@acme.example");
   });
 
-  it("draws Update for a record that is already in the CRM, without its ID", () => {
+  it("draws Update with circling arrows for a record in the CRM, Create with a plus for a new one, and no ID", () => {
     const known = textContent(JSON.stringify({ ...COMPANY, crmId: "crm:example:one:7" }));
-    const html = renderToStaticMarkup(<Detail {...reviewProps("company", known)} />);
-    expect(html).toContain('data-crm-field="action"');
-    expect(html).toContain("Update");
-    expect(html).not.toContain("crm:example");
-    expect(renderToStaticMarkup(<Detail {...reviewProps("company", company)} />)).not.toContain('data-crm-field="action"');
+    const update = renderToStaticMarkup(<Detail {...reviewProps("company", known)} />);
+    expect(update).toMatch(/data-crm-action="update"[^>]*><svg[^>]*lucide-refresh-cw[^>]*>.*?<\/svg>Update</);
+    expect(update).not.toContain("crm:example");
+    const create = renderToStaticMarkup(<Detail {...reviewProps("company", company)} />);
+    expect(create).toMatch(/data-crm-action="create"[^>]*><svg[^>]*lucide-plus[^>]*>.*?<\/svg>Create</);
   });
 
   it("still reads a v2 snapshot", () => {

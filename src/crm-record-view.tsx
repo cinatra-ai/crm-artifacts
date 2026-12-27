@@ -12,6 +12,7 @@
 // NEVER BLANK: content it cannot read becomes a named sentence in its place.
 // NEVER MORE THAN THERE IS: a field the agent did not store draws no row.
 
+import { Plus, RefreshCw } from "lucide-react";
 import { type CSSProperties, type ReactNode } from "react";
 
 import {
@@ -46,6 +47,13 @@ const inlineValueStyle: CSSProperties = {
   fontSize: "13px",
   color: "var(--foreground, #111827)",
   wordBreak: "break-word",
+};
+
+const actionStyle: CSSProperties = {
+  ...inlineValueStyle,
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "6px",
 };
 
 const linkValueStyle: CSSProperties = {
@@ -91,12 +99,28 @@ export function crmRecordParseMessage(reason: CrmRecordParseReason): string {
   return PARSE_MESSAGES[reason] ?? PARSE_MESSAGES["not-this-form"];
 }
 
+/** The icon of the action: a plus for a new record, two circling arrows for one
+ * that is updated. It takes the colour of the text. */
+const ACTION_ICONS = { create: Plus, update: RefreshCw };
+
+function ActionValue({ action, value }: { action: "create" | "update"; value: string }): ReactNode {
+  const Icon = ACTION_ICONS[action];
+  return (
+    <span style={actionStyle} data-crm-field-value data-crm-action={action}>
+      <Icon aria-hidden size={14} strokeWidth={2} style={{ flexShrink: 0 }} />
+      {value}
+    </span>
+  );
+}
+
 /** One field, read only. */
 export function CrmRecordFieldRow({ field }: { field: CrmRecordField }): ReactNode {
   return (
     <div style={fieldStyle} data-crm-field={field.key}>
       <span style={fieldLabelStyle}>{field.label}</span>
-      {field.multiline ? (
+      {field.action !== null ? (
+        <ActionValue action={field.action} value={field.value} />
+      ) : field.multiline ? (
         <pre style={blockValueStyle} data-crm-field-value>
           {field.value}
         </pre>

@@ -46,7 +46,7 @@ describe("the record form", () => {
   it.each([
     ["company", COMPANY, CRM_COMPANY_MIME],
     ["contact", CONTACT, CRM_CONTACT_MIME],
-  ])("says Update first for a %s that is already in the CRM, and nothing for a new one", (_kind, stored, mime) => {
+  ])("says first whether a %s is created in the CRM or updated there", (_kind, stored, mime) => {
     const fields = (extra: Record<string, unknown>) => {
       const parsed = parseCrmRecord(JSON.stringify({ ...stored, ...extra }), mime);
       if (!parsed.ok) throw new Error(parsed.reason);
@@ -54,11 +54,12 @@ describe("the record form", () => {
     };
     const known = fields({ crmId: " crm:example:one:7 " });
     expect(known.crmId).toBe("crm:example:one:7");
-    expect(known.rows[0]).toEqual({ key: "action", label: "Action", value: "Update", href: null, multiline: false });
+    expect(known.rows[0]).toMatchObject({ key: "action", label: "Action", value: "Update", action: "update" });
+    expect(known.rows.slice(1).every((row) => row.action === null)).toBe(true);
     for (const crmId of [undefined, null, "  ", 7]) {
       const fresh = fields({ crmId });
       expect(fresh.crmId).toBeNull();
-      expect(fresh.rows.map((row) => row.key)).not.toContain("action");
+      expect(fresh.rows[0]).toMatchObject({ key: "action", label: "Action", value: "Create", action: "create" });
     }
   });
 

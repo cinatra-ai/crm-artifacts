@@ -200,6 +200,9 @@ export interface CrmRecordField {
   value: string;
   href: string | null;
   multiline: boolean;
+  /** What the write does to the CRM; only the "Action" field names it, and the
+   * view draws its icon. */
+  action: "create" | "update" | null;
 }
 
 /** An http or https address without credentials, or null. Anything else — a
@@ -232,14 +235,18 @@ function field(
     value: shown,
     href: options.link === true && typeof value === "string" ? webAddress(value) : null,
     multiline: options.multiline === true,
+    action: null,
   };
 }
 
 /** The fields of a record, in the order the display draws them; a field the
- * agent did not store draws no row at all. A record that is already in the CRM
- * says first that the write will update it. The CRM's own IDs are never drawn. */
+ * agent did not store draws no row at all. The first one says what the write
+ * does: "Create" for a record the CRM does not have, "Update" for one it has.
+ * The CRM's own IDs are never drawn. */
 export function crmRecordFields(record: CrmRecord): CrmRecordField[] {
-  const action = field("action", "Action", record.crmId === null ? null : "Update");
+  const action: CrmRecordField = record.crmId === null
+    ? { key: "action", label: "Action", value: "Create", href: null, multiline: false, action: "create" }
+    : { key: "action", label: "Action", value: "Update", href: null, multiline: false, action: "update" };
   const rows = record.kind === "company"
     ? [
         action,
