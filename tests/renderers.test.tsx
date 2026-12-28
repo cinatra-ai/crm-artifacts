@@ -3,6 +3,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { CrmRecordFieldRow } from "../src/crm-record-view";
 import Detail from "../src/renderers/detail";
 import ListRow from "../src/renderers/list-row";
 import Preview from "../src/renderers/preview";
@@ -40,6 +41,20 @@ describe("the detail slot", () => {
     expect(update).not.toContain("crm:example");
     const create = renderToStaticMarkup(<Detail {...reviewProps("company", company)} />);
     expect(create).toMatch(/data-crm-action="create"[^>]*><svg[^>]*lucide-plus[^>]*>.*?<\/svg>Create</);
+  });
+
+  it("draws Create and no ID for a new contact whose company is in the CRM", () => {
+    const known = textContent(JSON.stringify({ ...CONTACT, companyCrmId: "crm:example:one:3" }));
+    const html = renderToStaticMarkup(<Detail {...reviewProps("contact", known)} />);
+    expect(html).toContain('data-crm-action="create"');
+    expect(html).not.toContain("crm:example");
+  });
+
+  it("draws a field without an action, as a caller may pass it, as an ordinary row", () => {
+    const html = renderToStaticMarkup(
+      <CrmRecordFieldRow field={{ key: "domain", label: "Domain", value: "acme.example", href: null, multiline: false }} />);
+    expect(html).toContain("acme.example");
+    expect(html).not.toMatch(/data-crm-action|<svg/);
   });
 
   it("still reads a v2 snapshot", () => {

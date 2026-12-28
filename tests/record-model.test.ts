@@ -63,6 +63,16 @@ describe("the record form", () => {
     }
   });
 
+  it("takes a record without the ID fields, as a caller may pass it, as a new one", () => {
+    for (const [stored, mime] of [[COMPANY, CRM_COMPANY_MIME], [CONTACT, CRM_CONTACT_MIME]] as const) {
+      const parsed = parseCrmRecord(JSON.stringify(stored), mime);
+      if (!parsed.ok) throw new Error(parsed.reason);
+      const { crmId: _id, ...record } = parsed.record;
+      if (record.kind === "contact") delete record.companyCrmId;
+      expect(crmRecordFields(record)[0]).toMatchObject({ key: "action", value: "Create", action: "create" });
+    }
+  });
+
   it("reads the company of a contact by its ID in the CRM and draws no ID", () => {
     const parsed = parseCrmRecord(
       JSON.stringify({ ...CONTACT, crmId: "crm:example:one:7", companyCrmId: "crm:example:one:3" }), CRM_CONTACT_MIME);

@@ -118,7 +118,7 @@ export function CrmRecordFieldRow({ field }: { field: CrmRecordField }): ReactNo
   return (
     <div style={fieldStyle} data-crm-field={field.key}>
       <span style={fieldLabelStyle}>{field.label}</span>
-      {field.action !== null ? (
+      {field.action ? (
         <ActionValue action={field.action} value={field.value} />
       ) : field.multiline ? (
         <pre style={blockValueStyle} data-crm-field-value>

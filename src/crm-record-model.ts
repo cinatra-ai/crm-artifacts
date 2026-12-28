@@ -44,8 +44,8 @@ export interface CrmRecordSource {
 export interface CrmCompany {
   kind: "company";
   /** The ID of the record that is already in the CRM, as the CRM connector gave
-   * it; null when the CRM does not have the record yet. */
-  crmId: string | null;
+   * it; null or absent when the CRM does not have the record yet. */
+  crmId?: string | null;
   name: string | null;
   domain: string | null;
   website: string | null;
@@ -60,9 +60,9 @@ export interface CrmCompany {
 export interface CrmContact {
   kind: "contact";
   /** As on a company. */
-  crmId: string | null;
+  crmId?: string | null;
   /** The ID of the contact's company in the CRM, as the connector gave it. */
-  companyCrmId: string | null;
+  companyCrmId?: string | null;
   fullName: string | null;
   firstName: string | null;
   lastName: string | null;
@@ -202,7 +202,7 @@ export interface CrmRecordField {
   multiline: boolean;
   /** What the write does to the CRM; only the "Action" field names it, and the
    * view draws its icon. */
-  action: "create" | "update" | null;
+  action?: "create" | "update" | null;
 }
 
 /** An http or https address without credentials, or null. Anything else — a
@@ -244,9 +244,9 @@ function field(
  * does: "Create" for a record the CRM does not have, "Update" for one it has.
  * The CRM's own IDs are never drawn. */
 export function crmRecordFields(record: CrmRecord): CrmRecordField[] {
-  const action: CrmRecordField = record.crmId === null
-    ? { key: "action", label: "Action", value: "Create", href: null, multiline: false, action: "create" }
-    : { key: "action", label: "Action", value: "Update", href: null, multiline: false, action: "update" };
+  const action: CrmRecordField = record.crmId
+    ? { key: "action", label: "Action", value: "Update", href: null, multiline: false, action: "update" }
+    : { key: "action", label: "Action", value: "Create", href: null, multiline: false, action: "create" };
   const rows = record.kind === "company"
     ? [
         action,
