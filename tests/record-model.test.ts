@@ -70,6 +70,7 @@ describe("the record form", () => {
       const { crmId: _id, ...record } = parsed.record;
       if (record.kind === "contact") delete record.companyCrmId;
       expect(crmRecordFields(record)[0]).toMatchObject({ key: "action", value: "Create", action: "create" });
+      expect(crmRecordFields({ ...record, crmId: "  " })[0]).toMatchObject({ value: "Create", action: "create" });
     }
   });
 

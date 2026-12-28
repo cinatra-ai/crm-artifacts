@@ -244,7 +244,7 @@ function field(
  * does: "Create" for a record the CRM does not have, "Update" for one it has.
  * The CRM's own IDs are never drawn. */
 export function crmRecordFields(record: CrmRecord): CrmRecordField[] {
-  const action: CrmRecordField = record.crmId
+  const action: CrmRecordField = text(record.crmId)
     ? { key: "action", label: "Action", value: "Update", href: null, multiline: false, action: "update" }
     : { key: "action", label: "Action", value: "Create", href: null, multiline: false, action: "create" };
   const rows = record.kind === "company"

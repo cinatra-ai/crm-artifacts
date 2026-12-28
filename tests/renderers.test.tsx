@@ -46,7 +46,7 @@ describe("the detail slot", () => {
   it("draws Create and no ID for a new contact whose company is in the CRM", () => {
     const known = textContent(JSON.stringify({ ...CONTACT, companyCrmId: "crm:example:one:3" }));
     const html = renderToStaticMarkup(<Detail {...reviewProps("contact", known)} />);
-    expect(html).toContain('data-crm-action="create"');
+    expect(html).toMatch(/data-crm-action="create"[^>]*><svg[^>]*lucide-plus[^>]*>.*?<\/svg>Create</);
     expect(html).not.toContain("crm:example");
   });
 
