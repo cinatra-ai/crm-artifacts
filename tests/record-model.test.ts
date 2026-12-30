@@ -43,6 +43,47 @@ describe("the record form", () => {
     expect(keys).not.toContain("employeeCount");
   });
 
+  it.each([
+    ["company", COMPANY, CRM_COMPANY_MIME],
+    ["contact", CONTACT, CRM_CONTACT_MIME],
+  ])("says first whether a %s is created in the CRM or updated there", (_kind, stored, mime) => {
+    const fields = (extra: Record<string, unknown>) => {
+      const parsed = parseCrmRecord(JSON.stringify({ ...stored, ...extra }), mime);
+      if (!parsed.ok) throw new Error(parsed.reason);
+      return { crmId: parsed.record.crmId, rows: crmRecordFields(parsed.record) };
+    };
+    const known = fields({ crmId: " crm:example:one:7 " });
+    expect(known.crmId).toBe("crm:example:one:7");
+    expect(known.rows[0]).toMatchObject({ key: "action", label: "Action", value: "Update", action: "update" });
+    expect(known.rows.slice(1).every((row) => row.action === null)).toBe(true);
+    for (const crmId of [undefined, null, "  ", 7]) {
+      const fresh = fields({ crmId });
+      expect(fresh.crmId).toBeNull();
+      expect(fresh.rows[0]).toMatchObject({ key: "action", label: "Action", value: "Create", action: "create" });
+    }
+  });
+
+  it("takes a record without the ID fields, as a caller may pass it, as a new one", () => {
+    for (const [stored, mime] of [[COMPANY, CRM_COMPANY_MIME], [CONTACT, CRM_CONTACT_MIME]] as const) {
+      const parsed = parseCrmRecord(JSON.stringify(stored), mime);
+      if (!parsed.ok) throw new Error(parsed.reason);
+      const { crmId: _id, ...record } = parsed.record;
+      if (record.kind === "contact") delete record.companyCrmId;
+      expect(crmRecordFields(record)[0]).toMatchObject({ key: "action", value: "Create", action: "create" });
+      expect(crmRecordFields({ ...record, crmId: "  " })[0]).toMatchObject({ value: "Create", action: "create" });
+    }
+  });
+
+  it("reads the company of a contact by its ID in the CRM and draws no ID", () => {
+    const parsed = parseCrmRecord(
+      JSON.stringify({ ...CONTACT, crmId: "crm:example:one:7", companyCrmId: "crm:example:one:3" }), CRM_CONTACT_MIME);
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.record).toMatchObject({ companyCrmId: "crm:example:one:3" });
+    expect(JSON.stringify(crmRecordFields(parsed.record))).not.toContain("crm:example");
+    const without = parseCrmRecord(JSON.stringify(CONTACT), CRM_CONTACT_MIME);
+    expect(without).toMatchObject({ ok: true, record: { companyCrmId: null } });
+  });
+
   it("names every case it cannot read", () => {
     expect(parseCrmRecord(JSON.stringify(COMPANY), "application/json")).toEqual({ ok: false, reason: "unknown-form" });
     expect(parseCrmRecord("{", CRM_COMPANY_MIME)).toEqual({ ok: false, reason: "not-json" });

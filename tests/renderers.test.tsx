@@ -3,6 +3,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { CrmRecordFieldRow } from "../src/crm-record-view";
 import Detail from "../src/renderers/detail";
 import ListRow from "../src/renderers/list-row";
 import Preview from "../src/renderers/preview";
@@ -31,6 +32,29 @@ describe("the detail slot", () => {
     expect(html).toContain('data-crm-record="contact"');
     expect(html).toContain("Head of Operations");
     expect(html).toContain("dana.weber@acme.example");
+  });
+
+  it("draws Update with circling arrows for a record in the CRM, Create with a plus for a new one, and no ID", () => {
+    const known = textContent(JSON.stringify({ ...COMPANY, crmId: "crm:example:one:7" }));
+    const update = renderToStaticMarkup(<Detail {...reviewProps("company", known)} />);
+    expect(update).toMatch(/data-crm-action="update"[^>]*><svg[^>]*lucide-refresh-cw[^>]*>.*?<\/svg>Update</);
+    expect(update).not.toContain("crm:example");
+    const create = renderToStaticMarkup(<Detail {...reviewProps("company", company)} />);
+    expect(create).toMatch(/data-crm-action="create"[^>]*><svg[^>]*lucide-plus[^>]*>.*?<\/svg>Create</);
+  });
+
+  it("draws Create and no ID for a new contact whose company is in the CRM", () => {
+    const known = textContent(JSON.stringify({ ...CONTACT, companyCrmId: "crm:example:one:3" }));
+    const html = renderToStaticMarkup(<Detail {...reviewProps("contact", known)} />);
+    expect(html).toMatch(/data-crm-action="create"[^>]*><svg[^>]*lucide-plus[^>]*>.*?<\/svg>Create</);
+    expect(html).not.toContain("crm:example");
+  });
+
+  it("draws a field without an action, as a caller may pass it, as an ordinary row", () => {
+    const html = renderToStaticMarkup(
+      <CrmRecordFieldRow field={{ key: "domain", label: "Domain", value: "acme.example", href: null, multiline: false }} />);
+    expect(html).toContain("acme.example");
+    expect(html).not.toMatch(/data-crm-action|<svg/);
   });
 
   it("still reads a v2 snapshot", () => {
